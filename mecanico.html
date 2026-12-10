@@ -171,8 +171,8 @@
           <input type="text" id="candidateNameInput" placeholder="Digite seu nome completo" class="w-full bg-black/60 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500 mt-1">
         </div>
         <div>
-          <label class="text-[10px] uppercase font-bold text-zinc-500 font-heading block">PASSAPORTE / ID (VINCULADO)</label>
-          <input type="text" id="candidateIdInput" readonly class="w-full bg-zinc-900/80 border border-zinc-800/80 rounded-lg px-3 py-2 text-xs text-zinc-400 cursor-not-allowed mt-1 font-mono">
+          <label class="text-[10px] uppercase font-bold text-zinc-500 font-heading block">PASSAPORTE / ID IN-GAME <span class="text-red-500">*</span></label>
+          <input type="text" id="candidateIdInput" placeholder="Digite seu Passaporte / ID" class="w-full bg-black/60 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500 mt-1 font-mono">
         </div>
       </div>
 
@@ -580,6 +580,7 @@
     let candidateId = "";
     let currentAttempt = "1";
     let currentToken = "";
+    let candidateDiscordUid = "";
     let timeLeft = 90;
     let timerInterval = null;
     const TIME_PER_QUESTION = 90;
@@ -636,13 +637,15 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
+      const paramUid = params.get("uid");
       const paramId = params.get("id");
       const paramChave = params.get("chave") || params.get("token");
       const paramNome = params.get("nome");
       const paramAttempt = params.get("tentativa") || "1";
 
-      if (paramId && paramChave) {
-        const expected = createToken(paramId, paramAttempt);
+      const keyIdent = paramUid || paramId;
+      if (keyIdent && paramChave) {
+        const expected = createToken(keyIdent, paramAttempt);
         const cleanToken = paramChave.toUpperCase().trim();
 
         if (cleanToken === expected) {
@@ -653,8 +656,11 @@
 
           currentToken = cleanToken;
           currentAttempt = paramAttempt;
-          document.getElementById("candidateIdInput").value = paramId;
-          document.getElementById("candidateIdInput").readOnly = true;
+          if (paramUid) candidateDiscordUid = paramUid.trim();
+
+          if (paramId) {
+            document.getElementById("candidateIdInput").value = paramId;
+          }
 
           const badge = document.getElementById("badgeAttemptHeader");
           if (badge) badge.textContent = `TENTATIVA ${paramAttempt} • LINK VÁLIDO`;
@@ -873,6 +879,7 @@
             fields: [
               { name: "👤 Candidato", value: `**${candidateName}**`, inline: true },
               { name: "🆔 Passaporte / ID", value: `\`${candidateId}\``, inline: true },
+              { name: "💬 Discord", value: candidateDiscordUid ? `<@${candidateDiscordUid}> (\`${candidateDiscordUid}\`)` : "`Não vinculado`", inline: true },
               { name: "🔄 Tentativa", value: `**${currentAttempt}ª Tentativa**`, inline: true },
               { name: "📊 Aproveitamento", value: `**${score}/${total} pts** (${percent}%)`, inline: true },
               { name: "🎯 Meta Mínima", value: "12 / 16 pontos", inline: true },
